@@ -1,6 +1,4 @@
 <?php
-
-use Bitweaver\Liberty\LibertyStructure;
 /**
  * Builds a side menu from the structure (table of contents) of the page being viewed.
  *
@@ -13,6 +11,8 @@ use Bitweaver\Liberty\LibertyStructure;
  * @package kernel
  * @subpackage modules
  */
+use Bitweaver\Liberty\LibertyStructure;
+
 if( !empty( $module_params ) ) {
 	extract( $moduleParams );
 	$gBitSmarty->assign( 'modParams', $module_params );
