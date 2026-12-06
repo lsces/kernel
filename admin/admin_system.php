@@ -5,7 +5,7 @@
 // All Rights Reserved. See below for details and a complete list of authors.
 // Licensed under the GNU LESSER GENERAL PUBLIC LICENSE. See http://www.gnu.org/copyleft/lesser.html for details.
 
-namespace Bitweaver\Liberty;
+namespace Bitweaver;
 
 require_once '../../kernel/includes/setup_inc.php';
 use Bitweaver\KernelTools;
