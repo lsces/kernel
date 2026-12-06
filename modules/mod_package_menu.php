@@ -1,5 +1,8 @@
 <?php
 /**
+ * Shows the menu of the active package, or of the package named in the 'package' parameter. On
+ * admin pages the title is Administration.
+ *
  * @package kernel
  * @subpackage modules
  */

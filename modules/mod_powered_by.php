@@ -1,5 +1,7 @@
 <?php
 /**
+ * Supplies the database type and the logo size to the 'powered by' template.
+ *
  * $Header$
  *
  * Copyright ( c ) 2004 bitweaver.org

@@ -2,6 +2,8 @@
 
 use Bitweaver\Liberty\LibertyStructure;
 /**
+ * Builds a side menu from the structure (table of contents) of the page being viewed.
+ *
  * $Header$
  *
  * Copyright ( c ) 2004 bitweaver.org

@@ -1,5 +1,7 @@
 <?php
 /**
+ * Passes the module parameters to the time template; the time itself is produced by the template.
+ *
  * $Header$
  *
  * Copyright ( c ) 2004 bitweaver.org

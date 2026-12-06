@@ -1,5 +1,8 @@
 <?php
 /**
+ * Passes the module parameters to the template and flags whether AdSense is active (a client is
+ * set and the adsense plugin is enabled).
+ *
  * $Header$
  *
  * Copyright ( c ) 2004 bitweaver.org
