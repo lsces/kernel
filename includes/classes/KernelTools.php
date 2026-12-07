@@ -173,7 +173,9 @@ class KernelTools
 				} else {
 					if( $pHtml ) {
 						$newValue = $pUrldecode ? urldecode( $value ) : $value;
-						$pParamHash[$key] = htmlspecialchars( $newValue, ENT_NOQUOTES );
+						// Only the characters that can start or end a tag. '&' is left alone: it cannot form markup, and escaping it made
+						// "B & Q" arrive as "B &amp; Q" (no match in a search, stored wrongly, double-escaped when printed again).
+						$pParamHash[$key] = str_replace( [ '<', '>' ], [ '&lt;', '&gt;' ], (string)$newValue );
 					} elseif( preg_match( "/<script[^>]*>/i", urldecode( $value ?? '' ) ) ) {
 						unset( $pParamHash[$key] );
 					}
