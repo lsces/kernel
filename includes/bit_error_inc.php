@@ -200,7 +200,7 @@ function bit_shutdown_handler() {
 	// Safety net for any code path that leaves a transaction open when the request ends -
 	// fatal errors, aborted connections, and timeouts all reach here but skip any try/catch
 	// in the code that started the transaction, so StartTrans()/CompleteTrans() pairs with
-	// no RollbackTrans() fallback (see wiki/CLAUDE.md) can otherwise orphan a Firebird
+	// no RollbackTrans() fallback can otherwise orphan a Firebird
 	// transaction indefinitely.
 	// NOTE: check transOff, not transCnt - the PDO driver (adodb-pdo.inc.php beginTrans())
 	// delegates to an internal $_driver sub-object and increments transCnt *there*, not on

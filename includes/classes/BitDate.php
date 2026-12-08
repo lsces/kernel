@@ -73,7 +73,7 @@ class BitDate {
 				// differs by season; reusing "now"'s offset for every date silently misdates
 				// events near a day boundary whenever the viewed date and today fall in
 				// different DST states (found 2026-08-31 auditing the calendar package's
-				// day-view bucketing - see kernel/DATETIME.md).
+				// day-view bucketing - see kernel/DATETIME.md's "Calendar views" section).
 				$dateTimeZoneUser = new \DateTimeZone( $this->display_offset );
 				$dtRef = $pForDate !== null ? ( new \DateTime( '@'.$pForDate ) ) : new \DateTime( 'now' );
 				$this->display_offset = $dateTimeZoneUser->getOffset( $dtRef );
@@ -110,7 +110,7 @@ class BitDate {
 		// Resolves its own offset per call now, rather than depending on some earlier
 		// unrelated call having already primed $this->display_offset as a side effect - that
 		// fragile pattern (several real call sites relied on it, several genuinely didn't)
-		// found and cleaned up 2026-08-31, see kernel/DATETIME.md.
+		// see kernel/DATETIME.md.
 		$utcTimestamp = $this->getTimestampFromISO($_timestamp);
 		return $utcTimestamp + $this->get_display_offset( is_numeric( $_timestamp ) ? (int)$_timestamp : $utcTimestamp );
 	}
@@ -472,7 +472,7 @@ class BitDate {
 	}
 
 	// Userland %-format-string strftime() replacement - native PHP's own strftime() was removed
-	// in 8.1. No longer touches adodb at all (see kernel/DATETIME.md's 2026-08-31 entry) -
+	// in 8.1. No longer touches adodb at all (see kernel/DATETIME.md's "Formatting and offsets" section) -
 	// translates the format string, then formats via native date()/gmdate(), or a real
 	// DateTime+DateTimeZone when $pTimezone is given.
 	public static function strftime($fmt, $ls=false,$is_gmt=false, ?\DateTimeZone $pTimezone=null)
