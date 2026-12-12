@@ -426,7 +426,7 @@ abstract class BitBase {
 			}
 			return true;
 		}
-		return !empty( $pId ) && (is_int( $pId ) || ctype_digit( $pId ) || is_numeric( $pId )) && ($pId < 0x7FFFFFFF) && ((int) $pId == $pId);
+		return !empty( $pId ) && (is_int( $pId ) || ctype_digit( (string) $pId ) || is_numeric( $pId )) && ($pId < 0x7FFFFFFF) && ((int) $pId == $pId);
 	}
 
 	/**
