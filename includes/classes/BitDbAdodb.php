@@ -95,6 +95,7 @@ class BitDbAdodb extends BitDb {
 			$this->mDb = ADONewConnection( $pConnectionHash['db_type'] );
 			$this->mDb->pdoParameters = [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION];
 
+			bit_error_secret( $pConnectionHash['db_password'] ?? null );
 			$this->mDb->Connect( $pConnectionHash['db_host'], $pConnectionHash['db_user'], $pConnectionHash['db_password'], $pConnectionHash['db_type'] != 'pdo' ? $pConnectionHash['db_name'] : NULL );
 			if( !$this->mDb ) {
 				die( "Unable to login to the database $pConnectionHash[db_type] on $pConnectionHash[db_host] as `user` $pConnectionHash[db_user]<p>".$this->mDb->ErrorMsg() );

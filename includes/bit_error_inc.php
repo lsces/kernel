@@ -100,19 +100,45 @@ if( !function_exists( 'eb' ) ) {
 	}
 }
 
-function bit_error_email ( $pSubject, $pMessage, $pGlobalVars=[] ) {
-	// You can prevent sending of error emails by adding define('ERROR_EMAIL', ''); in your config/kernel/config_inc.php
-	// ERROR_EMAIL if set; else the site administrator's address (BitSystem::getErrorEmail(): the Server settings' sender address, then the web
-	// server's admin address) once the database can answer; else the web server's admin address
-	global $gBitSystem;
-	if( \defined( 'ERROR_EMAIL' ) ) {
-		$errorEmail = ERROR_EMAIL;
-	} elseif( !empty( $gBitSystem ) && \is_object( $gBitSystem ) && $gBitSystem->isDatabaseValid() ) {
-		$errorEmail = $gBitSystem->getErrorEmail();
-	} else {
-		$errorEmail = !empty( $_SERVER['SERVER_ADMIN'] ) ? $_SERVER['SERVER_ADMIN'] : null;
+/**
+ * Remember a secret (the database password) so that it never appears in an error report.
+ */
+function bit_error_secret( ?string $pSecret = null ): array {
+	static $secrets = [];
+	if( $pSecret !== null && \strlen( $pSecret ) >= 4 ) {
+		$secrets[$pSecret] = true;
 	}
+	return \array_map( 'strval', \array_keys( $secrets ) );
+}
 
+/**
+ * Replace any remembered secret in text bound for an email or log.
+ */
+function bit_error_mask_text( string $pText ): string {
+	foreach( bit_error_secret() as $secret ) {
+		$pText = \str_replace( [ $secret, \htmlspecialchars( $secret ) ], '********', $pText );
+	}
+	return $pText;
+}
+
+/**
+ * Hide the values of keys that hold passwords, tokens or sessions. $pAll hides every value (cookies).
+ */
+function bit_error_mask_hash( array $pHash, bool $pAll = false ): array {
+	foreach( $pHash as $key => $value ) {
+		if( \is_array( $value ) ) {
+			$pHash[$key] = bit_error_mask_hash( $value, $pAll );
+		} elseif( $pAll || preg_match( '/pass|pwd|_pw$|secret|token|cookie|authoriz|api.?key|session|csrf/i', (string)$key ) ) {
+			$pHash[$key] = '********';
+		}
+	}
+	return $pHash;
+}
+
+/**
+ * The text of an error email: the message, the request variables and the server variables, without secrets.
+ */
+function bit_error_email_body( $pMessage, $pGlobalVars = [] ) {
 	$separator = "\n";
 	$indent = "  ";
 	$parameters = '';
@@ -126,13 +152,30 @@ function bit_error_email ( $pSubject, $pMessage, $pGlobalVars=[] ) {
 	}
 	foreach( $pGlobalVars as $global => $hash ) {
 		if( !empty( $hash )) {
+			$hash = \is_array( $hash ) ? bit_error_mask_hash( $hash, $global === '$_COOKIE' ) : $hash;
 			$parameters .= "$separator$global: $separator".var_export( $hash, true ).$separator;
 		}
 	}
 	$parameters = preg_replace( "/\n/", $separator.$indent, $parameters );
 
+	return bit_error_mask_text( $pMessage.$parameters.$separator.$separator.'$_SERVER: '.var_export( bit_error_mask_hash( $_SERVER ), true ) );
+}
+
+function bit_error_email ( $pSubject, $pMessage, $pGlobalVars=[] ) {
+	// You can prevent sending of error emails by adding define('ERROR_EMAIL', ''); in your config/kernel/config_inc.php
+	// ERROR_EMAIL if set; else the site administrator's address (BitSystem::getErrorEmail(): the Server settings' sender address, then the web
+	// server's admin address) once the database can answer; else the web server's admin address
+	global $gBitSystem;
+	if( \defined( 'ERROR_EMAIL' ) ) {
+		$errorEmail = ERROR_EMAIL;
+	} elseif( !empty( $gBitSystem ) && \is_object( $gBitSystem ) && $gBitSystem->isDatabaseValid() ) {
+		$errorEmail = $gBitSystem->getErrorEmail();
+	} else {
+		$errorEmail = !empty( $_SERVER['SERVER_ADMIN'] ) ? $_SERVER['SERVER_ADMIN'] : null;
+	}
+
 	if( !empty( $errorEmail ) ) {
-		mail( $errorEmail, $pSubject, $pMessage.$parameters.$separator.$separator.'$_SERVER: '.var_export( $_SERVER, true ) );
+		mail( $errorEmail, $pSubject, bit_error_email_body( $pMessage, $pGlobalVars ) );
 	}
 }
 
@@ -232,6 +275,8 @@ register_shutdown_function('Bitweaver\bit_shutdown_handler');
 function bit_display_error( $pLogMessage, $pSubject, $pFatal = true ) {
 	global $gBitSystem;
 
+	$pLogMessage = bit_error_mask_text( $pLogMessage );
+
 	if( $pFatal ) {
 		header( $_SERVER["SERVER_PROTOCOL"].' '.HttpStatusCodes::getMessageForCode( HttpStatusCodes::HTTP_INTERNAL_SERVER_ERROR ) );
 	}
@@ -328,7 +373,7 @@ function bit_error_string( $iDBParms = [] ) {
 
 	$ret = $info.$separator.$separator.$stackTrace.$separator.$separator;
 
-	return $ret;
+	return bit_error_mask_text( $ret );
 }
 
 if (!function_exists('bt')) {	// Make sure another backtrace function does not exist
@@ -367,8 +412,12 @@ function bit_stack( $pDepth = 999 ) {
 				$sClass .= $arr['class'].'::';
 			}
 			if ( isset($arr['args']) ) {
-				foreach( $arr['args'] as $v ) {
-					if (\is_null($v) ) {
+				// the password is the third argument of Connect(), PConnect(), NConnect() and new PDO()
+				$hidePassword = preg_match( '/^(p|n)?connect$|^_p?connect$/i', $arr['function'] ) || ( ( $arr['class'] ?? '' ) === 'PDO' && $arr['function'] === '__construct' );
+				foreach( $arr['args'] as $argNo => $v ) {
+					if( $hidePassword && $argNo === 2 ) {
+						$args[] = '********';
+					} elseif (\is_null($v) ) {
 						$args[] = 'null';
 					} elseif (\is_array($v)) { $args[] = 'Array['.\sizeof($v).']';
 					} elseif (\is_object($v)) { $args[] = 'Object:'.$v::class;
