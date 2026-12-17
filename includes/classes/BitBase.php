@@ -288,7 +288,8 @@ abstract class BitBase {
 
 	public static function isCacheActive() {
 		// only apc is supported for now.
-		return function_exists( 'apcu_add' ) && defined( 'BIT_CACHE_OBJECTS' ) && BIT_CACHE_OBJECTS && !self::isRefreshRequest();
+		// The installer changes the schema and the data behind every cached object, so it neither reads nor writes the object cache.
+		return function_exists( 'apcu_add' ) && defined( 'BIT_CACHE_OBJECTS' ) && BIT_CACHE_OBJECTS && !defined( 'BIT_INSTALL' ) && !self::isRefreshRequest();
 	}
 
 	public function isCacheableObject() {
