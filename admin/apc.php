@@ -234,6 +234,7 @@ if (isset($MYREQUEST['IMG']))
 
 	function fill_arc($im, $centerX, $centerY, $diameter, $start, $end, $color1,$color2,$text='',$placeindex=0) {
 		$start = (int)$start; $end = (int)$end;
+		$centerX = (int)$centerX; $centerY = (int)$centerY; $diameter = (int)$diameter;
 		$r=$diameter/2;
 		$w=deg2rad((360+$start+($end-$start)/2)%360);
 
@@ -244,40 +245,41 @@ if (isset($MYREQUEST['IMG']))
 			imagefilledarc($im, $centerX, $centerY, $diameter, $diameter, $start, $end, $color1, IMG_ARC_NOFILL|IMG_ARC_EDGED);
 		} else {
 			imagearc($im, $centerX, $centerY, $diameter, $diameter, $start, $end, $color2);
-			imageline($im, $centerX, $centerY, $centerX + cos(deg2rad($start)) * $r, $centerY + sin(deg2rad($start)) * $r, $color2);
-			imageline($im, $centerX, $centerY, $centerX + cos(deg2rad($start+1)) * $r, $centerY + sin(deg2rad($start)) * $r, $color2);
+			imageline($im, $centerX, $centerY, (int)($centerX + cos(deg2rad($start)) * $r), (int)($centerY + sin(deg2rad($start)) * $r), $color2);
+			imageline($im, $centerX, $centerY, (int)($centerX + cos(deg2rad($start+1)) * $r), (int)($centerY + sin(deg2rad($start)) * $r), $color2);
 			imageline($im, $centerX, $centerY, $centerX + cos(deg2rad($end-1))   * $r, $centerY + sin(deg2rad($end))   * $r, $color2);
 			imageline($im, $centerX, $centerY, $centerX + cos(deg2rad($end))   * $r, $centerY + sin(deg2rad($end))   * $r, $color2);
-			imagefill($im,$centerX + $r*cos($w)/2, $centerY + $r*sin($w)/2, $color2);
+			imagefill($im,(int)($centerX + $r*cos($w)/2), (int)($centerY + $r*sin($w)/2), $color2);
 		}
 		if ($text) {
 			if ($placeindex>0) {
-				imageline($im,$centerX + $r*cos($w)/2, $centerY + $r*sin($w)/2,$diameter, $placeindex*12,$color1);
+				imageline($im,(int)($centerX + $r*cos($w)/2), (int)($centerY + $r*sin($w)/2),$diameter, $placeindex*12,$color1);
 				imagestring($im,4,$diameter, $placeindex*12,$text,$color1);
 
 			} else {
-				imagestring($im,4,$centerX + $r*cos($w)/2, $centerY + $r*sin($w)/2,$text,$color1);
+				imagestring($im,4,(int)($centerX + $r*cos($w)/2), (int)($centerY + $r*sin($w)/2),$text,$color1);
 			}
 		}
 	}
 
 	function text_arc($im, $centerX, $centerY, $diameter, $start, $end, $color1,$text,$placeindex=0) {
 		$start = (int)$start; $end = (int)$end;
+		$centerX = (int)$centerX; $centerY = (int)$centerY; $diameter = (int)$diameter;
 		$r=$diameter/2;
 		$w=deg2rad((360+$start+($end-$start)/2)%360);
 
 		if ($placeindex>0) {
-			imageline($im,$centerX + $r*cos($w)/2, $centerY + $r*sin($w)/2,$diameter, $placeindex*12,$color1);
+			imageline($im,(int)($centerX + $r*cos($w)/2), (int)($centerY + $r*sin($w)/2),$diameter, $placeindex*12,$color1);
 			imagestring($im,4,$diameter, $placeindex*12,$text,$color1);
 
 		} else {
-			imagestring($im,4,$centerX + $r*cos($w)/2, $centerY + $r*sin($w)/2,$text,$color1);
+			imagestring($im,4,(int)($centerX + $r*cos($w)/2), (int)($centerY + $r*sin($w)/2),$text,$color1);
 		}
 	}
 
 	function fill_box($im, $x, $y, $w, $h, $color1, $color2,$text='',$placeindex='') {
 		global $col_black;
-		$h = (int)$h;
+		$x = (int)$x; $y = (int)$y; $w = (int)$w; $h = (int)$h;
 		$x1=$x+$w-1;
 		$y1=$y+$h-1;
 
@@ -293,7 +295,7 @@ if (isset($MYREQUEST['IMG']))
 					$px=5;
 					$py=$placeindex*12+6;
 					imagefilledrectangle($im, $px+90, $py+3, $px+90-4, $py-3, $color2);
-					imageline($im,$x,$y+$h/2,$px+90,$py,$color2);
+					imageline($im,$x,(int)($y+$h/2),$px+90,$py,$color2);
 					imagestring($im,2,$px,$py-6,$text,$color1);
 
 				} else {
@@ -305,7 +307,7 @@ if (isset($MYREQUEST['IMG']))
 						$py=($placeindex%15)*12+6;
 					}
 					imagefilledrectangle($im, $px, $py+3, $px-4, $py-3, $color2);
-					imageline($im,$x+$w,$y+$h/2,$px,$py,$color2);
+					imageline($im,$x+$w,(int)($y+$h/2),$px,$py,$color2);
 					imagestring($im,2,$px+2,$py-6,$text,$color1);
 				}
 			} else {
