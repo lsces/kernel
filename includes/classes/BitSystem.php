@@ -2101,6 +2101,22 @@ class BitSystem extends BitSingleton {
 	}
 
 	/**
+	 * purgeCachedSystem drops the cached BitSystem object (config included) of this database, whatever host name it was cached under.
+	 * Needed after the installer changes versions or config, because BIT_INSTALL bypasses the object cache without clearing it.
+	 *
+	 * @return void
+	 */
+	public static function purgeCachedSystem(): void {
+		global $gBitDbName, $gBitDbHost;
+		if( function_exists( 'apcu_delete' ) && class_exists( 'APCUIterator' ) ) {
+			$pattern = '/^[^:]*:'.preg_quote( (string)$gBitDbName, '/' ).'@'.preg_quote( (string)$gBitDbHost, '/' ).':'.preg_quote( BitSystem::class, '/' ).'#/';
+			foreach( new \APCUIterator( $pattern, APC_ITER_KEY ) as $key => $unused ) {
+				apcu_delete( $key );
+			}
+		}
+	}
+
+	/**
 	 * storeVersion will store the version number of a given package
 	 *
 	 * @param string $pPackage Name of package - if not given, bitweaver_version will be stored
@@ -2111,6 +2127,8 @@ class BitSystem extends BitSingleton {
 		global $gBitSystem;
 		$ret = false;
 		if( !empty( $pVersion ) && $this->validateVersion( $pVersion )) {
+			// The cached system object carries the old version in its config; the installer neither reads nor writes that cache.
+			self::purgeCachedSystem();
 			if( empty( $pPackage )) {
 				$gBitSystem->storeConfig( "bitweaver_version", $pVersion, 'kernel' );
 				$ret = true;
