@@ -181,7 +181,7 @@ if( !defined( 'MIN_BIT_VERSION' ) ) {
 	define( 'MIN_BIT_VERSION', '5.0.1' );
 }
 if( !defined( 'BITWEAVER_VERSION' ) ) {
-	define( 'BITWEAVER_VERSION', '5.1.5' );
+	define( 'BITWEAVER_VERSION', '5.1.6' );
 }
 
 // These defines have to happen FIRST because core classes depend on them.
