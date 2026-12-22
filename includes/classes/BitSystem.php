@@ -2498,6 +2498,7 @@ class BitSystem extends BitSingleton {
 				foreach( array_keys( $this->mPackages ) as $package ) {
 					// Default to true, &= will false out
 					$this->mPackages[$package]['installed'] = true;
+					unset( $upgradePending );
 					if( !empty( $this->mPackages[$package]['tables'] ) ) {
 						$this->mPackages[$package]['db_tables_found'] = true;
 						foreach( array_keys( $this->mPackages[$package]['tables'] ) as $table ) {
@@ -2521,6 +2522,16 @@ class BitSystem extends BitSingleton {
 								unset( $unusedTables[$key] );
 							}
 
+							// A table that is missing while the package has an upgrade still to apply is that upgrade's to create (a table added to
+							// schema_inc.php after the site was installed), so it must not turn the package into "not installed": the installer would
+							// then report it as a missing requirement and skip the very upgrade that creates the table.
+							if( !$tablePresent && !isset( $upgradePending ) ) {
+								$latestUpgrade = defined( strtoupper( $package ).'_PKG_PATH' ) ? $this->getLatestUpgradeVersion( $package ) : false;
+								$upgradePending = !empty( $latestUpgrade ) && version_compare( $latestUpgrade, $this->getVersion( $package ), '>' );
+							}
+							if( !$tablePresent && !empty( $upgradePending ) ) {
+								continue;
+							}
 							$this->mPackages[$package]['installed'] &= $tablePresent;
 							$this->mPackages[$package]['db_tables_found'] &= $tablePresent;
 						}
