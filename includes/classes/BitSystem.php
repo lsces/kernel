@@ -2109,7 +2109,8 @@ class BitSystem extends BitSingleton {
 	public static function purgeCachedSystem(): void {
 		global $gBitDbName, $gBitDbHost;
 		if( function_exists( 'apcu_delete' ) && class_exists( 'APCUIterator' ) ) {
-			$pattern = '/^[^:]*:'.preg_quote( (string)$gBitDbName, '/' ).'@'.preg_quote( (string)$gBitDbHost, '/' ).':'.preg_quote( BitSystem::class, '/' ).'#/';
+			// the key starts with HTTP_HOST, which carries the port when the site is reached on a non-standard one (:8443)
+			$pattern = '/^[^:]*(:\d+)?:'.preg_quote( (string)$gBitDbName, '/' ).'@'.preg_quote( (string)$gBitDbHost, '/' ).':'.preg_quote( BitSystem::class, '/' ).'#/';
 			foreach( new \APCUIterator( $pattern, APC_ITER_KEY ) as $key => $unused ) {
 				apcu_delete( $key );
 			}
