@@ -1111,10 +1111,11 @@ class BitSystem extends BitSingleton {
 	 * @param string $ pMsg error message to be displayed
 	 * @param string template file used to display error
 	 * @param string error dialog title. default gets site_error_title config, passing '' will result in no title
+	 * @param int $pHttpStatus HTTP status to send; null keeps whatever setHttpStatus() already set (200 if nothing did)
 	 * @return void this function will DIE DIE DIE!!!
 	 * @access public
 	 */
-	public function fatalError( $pMsg, $pTemplate=null, $pErrorTitle=null, $pHttpStatus = 200  ) {
+	public function fatalError( $pMsg, $pTemplate=null, $pErrorTitle=null, $pHttpStatus = null ) {
 		global $gBitSmarty, $gBitThemes;
 		if( is_null( $pErrorTitle ) ) {
 			$pErrorTitle = $this->getConfig( 'site_error_title', '' );
@@ -1131,7 +1132,10 @@ class BitSystem extends BitSingleton {
 			error_log( "Fatal Error: $pMsg http://".$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'] );
 		}
 
-		$this->setHttpStatus( $pHttpStatus );
+		// only an explicit status replaces the one the caller already set with setHttpStatus()
+		if( $pHttpStatus !== null ) {
+			$this->setHttpStatus( $pHttpStatus );
+		}
 		if( $gBitThemes->isAjaxRequest() ) {
 			$gBitSmarty->display( 'bitpackage:kernel/'.$pTemplate );
 		} else {
